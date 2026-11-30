@@ -27,9 +27,9 @@ export const portfolioData = {
       {
         label: "Flodon",
         points: [
-          "Building Flodon, an AI automation and growth-focused venture.",
-          "Helping businesses improve operations through practical technology and automation.",
-          "Building reliable systems that solve real business problems.",
+          "Building Flodon — an AI automation, workflow, and growth systems venture.",
+          "Designing WhatsApp/chat agents, automated pipelines, and conversion-focused web builds.",
+          "Focused on cutting manual bottlenecks and scaling operations after 12th in 2027.",
         ],
       },
       {

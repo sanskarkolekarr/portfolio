@@ -16,8 +16,8 @@ const navLinks = [
 const ANNOTATIONS = [
   {
     id: "student",
-    title: "THE STUDENT",
-    subtitle: "Academics and continuous learning.",
+    title: "CRACKING BMCC",
+    subtitle: "Finishing 12th strong and heading to Pune for BBA/BMS.",
     // Desktop placement around centered portrait
     desktopPos: "left-[4%] lg:left-[8%] top-[18%] text-left max-w-[230px]",
     // Hand-drawn curved arrow + arrowhead in 1200x760 viewBox
@@ -30,8 +30,8 @@ const ANNOTATIONS = [
   },
   {
     id: "builder",
-    title: "THE BUILDER",
-    subtitle: "AI, automation and entrepreneurship.",
+    title: "LAUNCHING FLODON",
+    subtitle: "Building an AI automation and growth systems agency in 2027.",
     desktopPos: "right-[4%] lg:right-[8%] top-[20%] text-right max-w-[240px]",
     linePath: "M 922 195 C 860 182, 812 204, 766 244",
     headPath: "M 780 241 L 764 246 L 772 230",
@@ -41,8 +41,8 @@ const ANNOTATIONS = [
   },
   {
     id: "curious",
-    title: "THE CURIOUS MIND",
-    subtitle: "Exploring ideas and understanding how things work.",
+    title: "SHIPPING REAL SYSTEMS",
+    subtitle: "Replacing manual business work with AI agents and clean web builds.",
     desktopPos: "left-[4%] lg:left-[8%] bottom-[17%] text-left max-w-[250px]",
     linePath: "M 285 570 C 345 552, 392 505, 438 456",
     headPath: "M 424 461 L 440 454 L 434 470",
@@ -52,8 +52,8 @@ const ANNOTATIONS = [
   },
   {
     id: "beyond",
-    title: "BEYOND WORK",
-    subtitle: "Fitness, discipline and personal growth.",
+    title: "DAILY DISCIPLINE",
+    subtitle: "6-day training, sub-30 5K target, and zero shortcuts.",
     desktopPos: "right-[4%] lg:right-[8%] bottom-[17%] text-right max-w-[240px]",
     linePath: "M 915 568 C 855 550, 808 504, 762 456",
     headPath: "M 776 460 L 760 454 L 766 470",
@@ -386,7 +386,7 @@ export function HeroSection() {
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[72%_20%] sm:object-[78%_center] lg:object-right grayscale contrast-[1.04]"
+              className="object-cover object-[72%_20%] sm:object-[78%_center] lg:object-right grayscale contrast-[1.08] brightness-[0.96]"
             />
           </div>
         </div>
@@ -399,6 +399,12 @@ export function HeroSection() {
           <div
             ref={mobilePortraitRef}
             className="relative -mt-[4dvh] h-[36dvh] w-[33dvh] max-w-[82vw] opacity-0"
+            style={{
+              WebkitMaskImage:
+                "radial-gradient(ellipse 76% 80% at 50% 48%, black 60%, transparent 98%)",
+              maskImage:
+                "radial-gradient(ellipse 76% 80% at 50% 48%, black 60%, transparent 98%)",
+            }}
           >
             <Image
               src="/hero-portrait-mobile.png"
@@ -406,7 +412,7 @@ export function HeroSection() {
               fill
               priority
               sizes="82vw"
-              className="object-contain grayscale contrast-[1.04]"
+              className="object-contain grayscale contrast-[1.08] brightness-[0.96]"
             />
           </div>
         </div>
