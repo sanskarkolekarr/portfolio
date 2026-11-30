@@ -135,7 +135,7 @@ const BUILDS: BuildItem[] = [
     badge: "CLIENT SITE",
     title: "Bitvora Exchange",
     subtitle: "bitvora.in",
-    status: "Launching Soon",
+    url: "https://bitvora.in",
     summary:
       "A crypto-to-fiat exchange platform built to verify blockchain payments quickly and handle payouts automatically.",
     features: [
@@ -146,7 +146,7 @@ const BUILDS: BuildItem[] = [
     tags: ["Python 3.11+", "FastAPI", "PostgreSQL / Supabase", "Redis", "TailwindCSS"],
     modalDetails: {
       overview:
-        "Crypto-to-fiat exchange platform (Launching Soon at bitvora.in) engineered for fast on-chain payment verification and automated payout processing.",
+        "Client site at https://bitvora.in — a crypto-to-fiat exchange platform engineered for fast on-chain payment verification and automated payout processing.",
       specsLabel: "Security, Reliability & Architecture",
       specs: [
         "Stack: Python 3.11+, FastAPI, PostgreSQL / Supabase, Redis, HTTPX, HTML/CSS/JS, TailwindCSS",
