@@ -1596,9 +1596,8 @@ export function AutomationSection() {
           {/* ── MACBOOK CHASSIS BASE + HINGE + NOTCH ──────────────── */}
           <div
             ref={baseRef}
+            className="mac-base-bar"
             style={{
-              width: "102%",
-              marginLeft: "-1%",
               height: "clamp(14px, 2vw, 22px)",
               background: "linear-gradient(to bottom, #2c2c2c 0%, #171717 100%)",
               borderRadius: "2px 2px 12px 12px",
@@ -1771,23 +1770,45 @@ export function AutomationSection() {
           transform: rotateX(4deg) rotateY(-1deg);
         }
 
+        .mac-base-bar {
+          width: 102%;
+          margin-left: -1%;
+        }
+
         @media (max-width: 899px) {
           .mac-scene-tilt {
             transform: none !important;
             transform-style: flat !important;
           }
+          .mac-base-bar {
+            width: 100%;
+            margin-left: 0;
+          }
           .mac-split-body {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .mac-left-pane,
+          .mac-right-pane {
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
           }
           .mac-left-pane {
             border-right: none;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            padding: 12px !important;
-            gap: 12px !important;
+            padding: 10px !important;
+            gap: 10px !important;
+          }
+          .mac-left-pane pre {
+            max-width: 100%;
+            white-space: pre-wrap !important;
+            word-break: break-word;
+            height: auto !important;
+            max-height: 110px;
           }
           .mac-right-pane {
-            height: 320px !important;
-            min-height: 320px !important;
+            height: 300px !important;
+            min-height: 300px !important;
           }
         }
 
@@ -1795,7 +1816,7 @@ export function AutomationSection() {
           .wf-nodes-row {
             display: grid !important;
             grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-            gap: 5px !important;
+            gap: 4px !important;
           }
           .wf-node-item,
           .wf-node-item:last-child {
@@ -1804,12 +1825,17 @@ export function AutomationSection() {
             grid-column: auto !important;
           }
           .wf-node-btn {
-            padding: 7px 2px !important;
-            gap: 4px !important;
+            padding: 6px 2px !important;
+            gap: 3px !important;
+            min-width: 0 !important;
+            overflow: hidden;
           }
           .wf-node-btn span:last-child {
-            font-size: 8px !important;
-            letter-spacing: -0.02em;
+            font-size: 7.5px !important;
+            letter-spacing: -0.03em;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
           .wf-connector {
             display: none !important;
