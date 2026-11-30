@@ -472,13 +472,13 @@ export function AutomationSection() {
     }
   }, [activeNode, activeTab]);
 
-  /* ── Click node -> jump scroll (desktop) & active step to that node ── */
+  /* ── Click node -> jump scroll & active step to that node ─────── */
   const goToStep = useCallback((idx: number) => {
     lastStepRef.current = idx;
     setActiveNode(idx);
 
     const st = stRef.current;
-    if (window.innerWidth >= 900 && st && st.end > st.start) {
+    if (st && st.end > st.start) {
       const targetY = st.start + (st.end - st.start) * STEP_SCROLL_TARGETS[idx];
       window.scrollTo({ top: targetY, behavior: "smooth" });
     }
@@ -552,30 +552,45 @@ export function AutomationSection() {
         }
       });
 
-      /* Mobile / tablet: no pin (tall stacked layout), advance steps on scroll */
+      /* Mobile / tablet: pin section just like desktop and advance 01 -> 05 on scroll */
       matchMedia.add("(max-width: 899px)", () => {
-        gsap.set(lidRef.current, { rotateX: -2, opacity: 1 });
-        gsap.set(baseRef.current, { opacity: 1, y: 0 });
-        gsap.set([screenGlowRef.current, workspaceRef.current], { opacity: 1 });
+        gsap.set(lidRef.current, { rotateX: 0, opacity: 0.9 });
+        gsap.set(baseRef.current, { opacity: 0.7, y: 12 });
+        gsap.set([screenGlowRef.current, workspaceRef.current], { opacity: 0 });
 
-        const st = ScrollTrigger.create({
-          trigger: sectionRef.current,
-          start: "top 40%",
-          end: "bottom 65%",
-          onRefresh: (self) => {
-            stRef.current = { start: self.start, end: self.end };
-          },
-          onUpdate: (self) => {
-            stRef.current = { start: self.start, end: self.end };
-            const nextStep = progressToStep(self.progress);
-            if (nextStep !== lastStepRef.current) {
-              lastStepRef.current = nextStep;
-              setActiveNode(nextStep);
-            }
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            pin: true,
+            scrub: 0.5,
+            start: "top top",
+            end: "+=240%",
+            onRefresh: (self) => {
+              stRef.current = { start: self.start, end: self.end };
+            },
+            onUpdate: (self) => {
+              stRef.current = { start: self.start, end: self.end };
+              const nextStep = progressToStep(self.progress);
+              if (nextStep !== lastStepRef.current) {
+                lastStepRef.current = nextStep;
+                setActiveNode(nextStep);
+              }
+            },
           },
         });
 
-        stRef.current = { start: st.start, end: st.end };
+        tl.to(baseRef.current, { opacity: 1, y: 0, duration: 0.1 }, 0)
+          .to(lidRef.current, { opacity: 1, duration: 0.1 }, 0)
+          .to(screenGlowRef.current, { opacity: 1, duration: 0.08 }, 0.06)
+          .to(workspaceRef.current, { opacity: 1, duration: 0.08 }, 0.08)
+          .to({}, { duration: 0.84 }, 0.16);
+
+        if (tl.scrollTrigger) {
+          stRef.current = {
+            start: tl.scrollTrigger.start,
+            end: tl.scrollTrigger.end,
+          };
+        }
       });
     })();
 
@@ -593,7 +608,7 @@ export function AutomationSection() {
     <section
       ref={sectionRef}
       id="automation"
-      className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden"
+      className="automation-section relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden"
       style={{
         background: "#080808",
         padding: "clamp(28px, 4vw, 56px) clamp(12px, 3vw, 48px)",
@@ -1776,6 +1791,12 @@ export function AutomationSection() {
         }
 
         @media (max-width: 899px) {
+          .automation-section {
+            height: 100dvh !important;
+            min-height: 100dvh !important;
+            padding: 12px 10px !important;
+            justify-content: center !important;
+          }
           .mac-scene-tilt {
             transform: none !important;
             transform-style: flat !important;
@@ -1783,6 +1804,7 @@ export function AutomationSection() {
           .mac-base-bar {
             width: 100%;
             margin-left: 0;
+            height: 10px !important;
           }
           .mac-split-body {
             grid-template-columns: minmax(0, 1fr);
@@ -1796,19 +1818,31 @@ export function AutomationSection() {
           .mac-left-pane {
             border-right: none;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            padding: 10px !important;
-            gap: 10px !important;
+            padding: 8px 10px !important;
+            gap: 8px !important;
+          }
+          .mac-left-pane p {
+            min-height: 0 !important;
+            font-size: 11px !important;
+            line-height: 1.4 !important;
           }
           .mac-left-pane pre {
             max-width: 100%;
             white-space: pre-wrap !important;
             word-break: break-word;
             height: auto !important;
-            max-height: 110px;
+            max-height: 62px !important;
+            font-size: 9px !important;
+            padding: 5px 8px !important;
           }
           .mac-right-pane {
-            height: 300px !important;
-            min-height: 300px !important;
+            height: clamp(175px, 26dvh, 230px) !important;
+            min-height: 175px !important;
+          }
+          .mac-dock-icon {
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 5px !important;
           }
         }
 
