@@ -97,5 +97,10 @@ export const portfolioData = {
       label: "YouTube",
       href: "https://www.youtube.com/@sanskarbizz",
     },
+    {
+      id: "email",
+      label: "Email",
+      href: "mailto:sanskarkolekarr@gmail.com",
+    },
   ],
 };
