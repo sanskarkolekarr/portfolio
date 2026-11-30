@@ -3,6 +3,7 @@ import { BusinessSection } from "@/components/BusinessSection";
 import { AutomationSection } from "@/components/AutomationSection";
 import { SelectedBuildsSection } from "@/components/SelectedBuildsSection";
 import { BeyondSection } from "@/components/BeyondSection";
+import { ClosingQuoteSection } from "@/components/ClosingQuoteSection";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <AutomationSection />
       <SelectedBuildsSection />
       <BeyondSection />
+      <ClosingQuoteSection />
     </main>
   );
 }
