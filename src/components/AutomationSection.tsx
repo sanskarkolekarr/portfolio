@@ -472,13 +472,13 @@ export function AutomationSection() {
     }
   }, [activeNode, activeTab]);
 
-  /* ── Click node -> jump scroll & active step to that node ─────── */
+  /* ── Click node -> jump scroll (desktop) & active step to that node ── */
   const goToStep = useCallback((idx: number) => {
     lastStepRef.current = idx;
     setActiveNode(idx);
 
     const st = stRef.current;
-    if (st && st.end > st.start) {
+    if (window.innerWidth >= 900 && st && st.end > st.start) {
       const targetY = st.start + (st.end - st.start) * STEP_SCROLL_TARGETS[idx];
       window.scrollTo({ top: targetY, behavior: "smooth" });
     }
@@ -667,12 +667,7 @@ export function AutomationSection() {
           perspectiveOrigin: "50% 28%",
         }}
       >
-        <div
-          style={{
-            transformStyle: "preserve-3d",
-            transform: "rotateX(4deg) rotateY(-1deg)",
-          }}
-        >
+        <div className="mac-scene-tilt">
           {/* ── MACBOOK LID / DISPLAY ───────────────────────────────── */}
           <div
             ref={lidRef}
@@ -1771,32 +1766,53 @@ export function AutomationSection() {
           animation: wf-pulse-move 0.48s ease forwards;
         }
 
-        @media (max-width: 900px) {
+        .mac-scene-tilt {
+          transform-style: preserve-3d;
+          transform: rotateX(4deg) rotateY(-1deg);
+        }
+
+        @media (max-width: 899px) {
+          .mac-scene-tilt {
+            transform: none !important;
+            transform-style: flat !important;
+          }
           .mac-split-body {
             grid-template-columns: 1fr;
           }
           .mac-left-pane {
             border-right: none;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 12px !important;
+            gap: 12px !important;
+          }
+          .mac-right-pane {
+            height: 320px !important;
+            min-height: 320px !important;
           }
         }
 
         @media (max-width: 640px) {
           .wf-nodes-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            gap: 5px !important;
           }
           .wf-node-item,
           .wf-node-item:last-child {
-            flex: unset;
-            min-width: 0;
+            flex: unset !important;
+            min-width: 0 !important;
+            grid-column: auto !important;
           }
-          .wf-node-item:last-child {
-            grid-column: span 2;
+          .wf-node-btn {
+            padding: 7px 2px !important;
+            gap: 4px !important;
+          }
+          .wf-node-btn span:last-child {
+            font-size: 8px !important;
+            letter-spacing: -0.02em;
           }
           .wf-connector {
-            display: none;
+            display: none !important;
           }
         }
       `}</style>

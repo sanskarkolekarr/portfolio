@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 type BuildCategory = "client-sites" | "automations" | "bots";
 
@@ -311,13 +311,138 @@ export function SelectedBuildsSection() {
   const [filter, setFilter] = useState<"all" | BuildCategory>("all");
   const [selected, setSelected] = useState<BuildItem | null>(null);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const rulePathRef = useRef<SVGPathElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const modalCardRef = useRef<HTMLDivElement>(null);
+  const hasEnteredRef = useRef(false);
+
   const visibleBuilds =
     filter === "all" ? BUILDS : BUILDS.filter((b) => b.category === filter);
 
   const closeModal = useCallback(() => setSelected(null), []);
 
+  /* ── Hero-style GSAP entrance on scroll (once, light, GPU-only) ── */
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      hasEnteredRef.current = true;
+      return;
+    }
+
+    let ctx: { revert: () => void } | undefined;
+
+    (async () => {
+      const { default: gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
+
+      ctx = gsap.context(() => {
+        const ruleEl = rulePathRef.current;
+        if (ruleEl) {
+          const len = ruleEl.getTotalLength();
+          gsap.set(ruleEl, { strokeDasharray: len, strokeDashoffset: len });
+        }
+
+        gsap.set(headerRef.current, { opacity: 0, y: 22 });
+        const cards = gridRef.current?.querySelectorAll(".build-card");
+        if (cards?.length) {
+          gsap.set(cards, { opacity: 0, y: 20 });
+        }
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 78%",
+            toggleActions: "play none none none",
+          },
+          onComplete: () => {
+            hasEnteredRef.current = true;
+          },
+        });
+
+        tl.to(headerRef.current, {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power3.out",
+        });
+
+        if (ruleEl) {
+          tl.to(
+            ruleEl,
+            {
+              strokeDashoffset: 0,
+              duration: 0.75,
+              ease: "power2.out",
+            },
+            "-=0.35",
+          );
+        }
+
+        if (cards?.length) {
+          tl.to(
+            cards,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              stagger: 0.05,
+              ease: "power3.out",
+            },
+            "-=0.45",
+          );
+        }
+      }, sectionRef);
+    })();
+
+    return () => {
+      ctx?.revert();
+    };
+  }, []);
+
+  /* ── Snappy stagger when switching filter tabs ─────────────────── */
+  useEffect(() => {
+    if (!hasEnteredRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    (async () => {
+      const { default: gsap } = await import("gsap");
+      const cards = gridRef.current?.querySelectorAll(".build-card");
+      if (!cards?.length) return;
+
+      gsap.fromTo(
+        cards,
+        { opacity: 0, y: 14 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.36,
+          stagger: 0.04,
+          ease: "power3.out",
+        },
+      );
+    })();
+  }, [filter]);
+
+  /* ── Modal keyboard + scroll lock + lightweight entrance ────────── */
   useEffect(() => {
     if (!selected) return;
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      (async () => {
+        const { default: gsap } = await import("gsap");
+        if (modalCardRef.current) {
+          gsap.fromTo(
+            modalCardRef.current,
+            { opacity: 0, y: 14, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "power3.out" },
+          );
+        }
+      })();
+    }
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeModal();
     };
@@ -332,12 +457,16 @@ export function SelectedBuildsSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="builds"
       className="border-t border-cream/10 px-6 py-24 sm:px-10 sm:py-32 md:px-14"
     >
       <div className="mx-auto w-full max-w-[1380px]">
         {/* ── Header + Filter Tabs ─────────────────────────────────── */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div
+          ref={headerRef}
+          className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between"
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cream-muted">
               03 / Selected Work
@@ -362,9 +491,9 @@ export function SelectedBuildsSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(f.id)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                  className={`cursor-pointer border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
                     active
-                      ? "border-cream/40 bg-cream/10 text-[#EDE9E0]"
+                      ? "border-cream/50 bg-cream/10 text-[#EDE9E0]"
                       : "border-cream/10 bg-transparent text-cream-muted hover:border-cream/25 hover:text-cream/85"
                   }`}
                 >
@@ -375,18 +504,43 @@ export function SelectedBuildsSection() {
           </div>
         </div>
 
-        {/* ── Builds Grid ──────────────────────────────────────────── */}
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
+        {/* ── Hero-style SVG Hairline Rule ─────────────────────────── */}
+        <svg
+          aria-hidden
+          viewBox="0 0 1200 12"
+          preserveAspectRatio="none"
+          className="mt-8 h-3 w-full overflow-visible"
+        >
+          <path
+            ref={rulePathRef}
+            d="M 0 6 L 1200 6"
+            fill="none"
+            stroke="rgba(237,233,224,0.16)"
+            strokeWidth="1"
+          />
+        </svg>
+
+        {/* ── Architectural Hairline Grid ──────────────────────────── */}
+        <div
+          ref={gridRef}
+          className="mt-8 grid grid-cols-1 border-t border-l border-cream/10 md:grid-cols-2"
+        >
           {visibleBuilds.map((item) => (
             <article
               key={item.index}
-              className="group flex flex-col justify-between rounded-xl border border-cream/10 bg-[#141414]/80 p-6 transition-colors hover:border-cream/25 sm:p-7"
+              className="build-card group relative flex flex-col justify-between border-r border-b border-cream/10 bg-obsidian p-6 transition-colors duration-200 hover:bg-[#151515] sm:p-8"
             >
+              {/* Animated top hairline draw on hover */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-0 left-0 h-px w-full origin-left scale-x-0 bg-cream/45 transition-transform duration-300 ease-out group-hover:scale-x-100"
+              />
+
               <div>
                 {/* Top Meta Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-xs tracking-[0.16em] text-cream/45">
+                    <span className="font-mono text-xs tracking-[0.16em] text-cream/45 transition-colors group-hover:text-cream/85">
                       {item.index}
                     </span>
                     <span className="h-3 w-px bg-cream/15" />
@@ -396,7 +550,7 @@ export function SelectedBuildsSection() {
                   </div>
 
                   {item.status ? (
-                    <span className="rounded-full border border-emerald-live/30 bg-emerald-live/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-live">
+                    <span className="border border-emerald-live/30 bg-emerald-live/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-live">
                       {item.status}
                     </span>
                   ) : item.subtitle ? (
@@ -415,7 +569,7 @@ export function SelectedBuildsSection() {
                 </p>
 
                 {/* Key Features */}
-                <ul className="mt-4 space-y-1.5 border-t border-cream/10 pt-4">
+                <ul className="mt-5 space-y-2 border-t border-cream/10 pt-4">
                   {item.features.map((feat) => (
                     <li
                       key={feat}
@@ -434,7 +588,7 @@ export function SelectedBuildsSection() {
                   {item.tags.slice(0, 4).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-cream/10 bg-white/[0.02] px-2 py-0.5 font-mono text-[10px] text-cream-muted"
+                      className="border border-cream/10 bg-white/[0.02] px-2 py-0.5 font-mono text-[10px] text-cream-muted"
                     >
                       {tag}
                     </span>
@@ -444,7 +598,7 @@ export function SelectedBuildsSection() {
                 <button
                   type="button"
                   onClick={() => setSelected(item)}
-                  className="cursor-pointer rounded-md border border-cream/20 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#EDE9E0] transition-colors hover:border-cream/45 hover:bg-white/[0.08]"
+                  className="cursor-pointer border border-cream/20 bg-transparent px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#EDE9E0] transition-all duration-200 hover:border-cream/50 hover:bg-cream/10"
                 >
                   Inspect Build →
                 </button>
@@ -464,7 +618,8 @@ export function SelectedBuildsSection() {
           onClick={closeModal}
         >
           <div
-            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-cream/15 bg-[#121212] p-6 shadow-2xl sm:p-8"
+            ref={modalCardRef}
+            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto border border-cream/20 bg-[#111111] p-6 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -479,7 +634,7 @@ export function SelectedBuildsSection() {
                     {selected.badge}
                   </span>
                   {selected.status && (
-                    <span className="rounded-full border border-emerald-live/30 bg-emerald-live/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-live">
+                    <span className="border border-emerald-live/30 bg-emerald-live/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-live">
                       {selected.status}
                     </span>
                   )}
@@ -502,7 +657,7 @@ export function SelectedBuildsSection() {
                 type="button"
                 onClick={closeModal}
                 aria-label="Close build details"
-                className="cursor-pointer rounded-md border border-cream/15 px-2.5 py-1 font-mono text-xs text-cream-muted transition-colors hover:border-cream/35 hover:text-[#EDE9E0]"
+                className="cursor-pointer border border-cream/15 px-2.5 py-1 font-mono text-xs text-cream-muted transition-colors hover:border-cream/40 hover:text-[#EDE9E0]"
               >
                 ESC
               </button>
@@ -541,10 +696,10 @@ export function SelectedBuildsSection() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-cream/45">
                     System Flow
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-lg border border-cream/10 bg-black/40 p-3">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border border-cream/10 bg-black/40 p-3">
                     {selected.modalDetails.flow.map((step, idx) => (
                       <div key={step} className="flex items-center gap-1.5">
-                        <span className="rounded border border-cream/15 bg-white/[0.03] px-2 py-1 font-mono text-[10.5px] text-cream/85">
+                        <span className="border border-cream/15 bg-white/[0.03] px-2 py-1 font-mono text-[10.5px] text-cream/85">
                           {step}
                         </span>
                         {idx < selected.modalDetails.flow!.length - 1 && (
@@ -567,7 +722,7 @@ export function SelectedBuildsSection() {
                     {selected.modalDetails.specs.map((spec) => (
                       <li
                         key={spec}
-                        className="rounded-md border border-cream/10 bg-white/[0.02] px-3 py-2 font-mono text-[11.5px] leading-[1.55] text-cream/80"
+                        className="border border-cream/10 bg-white/[0.02] px-3 py-2 font-mono text-[11.5px] leading-[1.55] text-cream/80"
                       >
                         {spec}
                       </li>
@@ -585,7 +740,7 @@ export function SelectedBuildsSection() {
                     {selected.modalDetails.endpoints.map((ep) => (
                       <span
                         key={ep}
-                        className="rounded border border-cream/15 bg-black/50 px-2.5 py-1 font-mono text-[11px] text-emerald-live/90"
+                        className="border border-cream/15 bg-black/50 px-2.5 py-1 font-mono text-[11px] text-emerald-live/90"
                       >
                         {ep}
                       </span>
@@ -603,7 +758,7 @@ export function SelectedBuildsSection() {
                   {selected.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-cream/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10.5px] text-cream-muted"
+                      className="border border-cream/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10.5px] text-cream-muted"
                     >
                       {tag}
                     </span>
@@ -619,7 +774,7 @@ export function SelectedBuildsSection() {
                   href={selected.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md border border-cream/25 bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] transition-colors hover:border-cream/50 hover:bg-cream/15"
+                  className="inline-flex items-center gap-2 border border-cream/25 bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] transition-colors hover:border-cream/50 hover:bg-cream/15"
                 >
                   Visit {selected.subtitle} ↗
                 </a>
